@@ -1,0 +1,16 @@
+{
+  "$schema": "http://json.schemastore.org/lerna",
+  "version": "independent",
+  "useWorkspaces": true,
+  "npmClient": "pnpm",
+  "command": {
+    "version": {
+      "allowBranch": ["main", "master"],
+      "message": "chore(release): publish [skip ci]"
+    },
+    "publish": {
+      "registry": "https://npm.company.com",
+      "yes": true
+    }
+  }
+}

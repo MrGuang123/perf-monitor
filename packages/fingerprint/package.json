@@ -1,0 +1,21 @@
+{
+  "name": "@monitoring/fingerprint",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsup src/index.ts --dts --format esm,cjs",
+    "dev": "tsup src/index.ts --dts --format esm,cjs --watch",
+    "test": "node -e \"console.log('fingerprint tests TBD')\""
+  },
+  "devDependencies": {
+    "tsup": "^8.3.0",
+    "typescript": "^5.6.3"
+  },
+  "publishConfig": {
+    "access": "restricted",
+    "registry": "https://npm.company.com"
+  }
+}

@@ -1,0 +1,105 @@
+version: "3.8"
+
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: monitoring
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-monitoring}
+      POSTGRES_DB: monitoring
+    volumes:
+      - ./localdata/postgres_data:/var/lib/postgresql/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U monitoring"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  clickhouse:
+    image: clickhouse/clickhouse-server:24.8
+    environment:
+      CLICKHOUSE_DB: monitoring
+      CLICKHOUSE_USER: default
+      CLICKHOUSE_PASSWORD: ""
+    volumes:
+      - ./localdata/clickhouse_data:/var/lib/clickhouse
+    restart: unless-stopped
+    healthcheck:
+      test:
+        ["CMD", "clickhouse-client", "--query", "SELECT 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    ports:
+      - "4002:4002"
+    environment:
+      POSTGRES_URL: postgres://monitoring:${POSTGRES_PASSWORD:-monitoring}@postgres:5432/monitoring
+      CLICKHOUSE_URL: http://clickhouse:8123
+      NODE_ENV: production
+      API_PORT: 4002
+    depends_on:
+      postgres:
+        condition: service_healthy
+      clickhouse:
+        condition: service_healthy
+    restart: unless-stopped
+
+  ingest:
+    build:
+      context: .
+      dockerfile: apps/ingest/Dockerfile
+    ports:
+      - "4001:4001"
+    environment:
+      POSTGRES_URL: postgres://monitoring:${POSTGRES_PASSWORD:-monitoring}@postgres:5432/monitoring
+      CLICKHOUSE_URL: http://clickhouse:8123
+      NODE_ENV: production
+      INGEST_PORT: 4001
+      SOURCEMAP_DIR: /app/data/sourcemaps
+    volumes:
+      - ./localdata/sourcemap_data:/app/data/sourcemaps
+    depends_on:
+      postgres:
+        condition: service_healthy
+      clickhouse:
+        condition: service_healthy
+    restart: unless-stopped
+
+  processor:
+    build:
+      context: .
+      dockerfile: apps/processor/Dockerfile
+    environment:
+      POSTGRES_URL: postgres://monitoring:${POSTGRES_PASSWORD:-monitoring}@postgres:5432/monitoring
+      NODE_ENV: production
+      SOURCEMAP_DIR: /app/data/sourcemaps
+    volumes:
+      - ./localdata/sourcemap_data:/app/data/sourcemaps
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  console:
+    build:
+      context: .
+      dockerfile: apps/console/Dockerfile
+    ports:
+      - "3000:3000"
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:4002
+      NODE_ENV: production
+    depends_on:
+      - api
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  clickhouse_data:
+  sourcemap_data:

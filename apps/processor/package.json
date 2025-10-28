@@ -1,0 +1,25 @@
+{
+  "name": "@apps/processor",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "ts-node src/worker.ts",
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/worker.js"
+  },
+  "dependencies": {
+    "@monitoring/entities": "workspace:*",
+    "@monitoring/protocol": "workspace:*",
+    "@monitoring/fingerprint": "workspace:*",
+    "@monitoring/utils": "workspace:*",
+    "typeorm": "^0.3.20",
+    "pg": "^8.12.0",
+    "reflect-metadata": "^0.2.2",
+    "source-map": "^0.7.4"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.3",
+    "ts-node": "^10.9.2"
+  }
+}

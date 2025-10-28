@@ -1,0 +1,31 @@
+{
+  "name": "@monitoring/sdk-browser",
+  "version": "0.0.0",
+  "private": false,
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsup src/index.ts --dts --format esm,cjs",
+    "dev": "tsup src/index.ts --dts --format esm,cjs --watch",
+    "test": "node -e \"console.log('sdk-browser tests TBD')\""
+  },
+  "dependencies": {
+    "@monitoring/protocol": "workspace:*",
+    "web-vitals": "^4.2.0"
+  },
+  "devDependencies": {
+    "tsup": "^8.3.0",
+    "typescript": "^5.6.3"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://npm.company.com"
+  }
+}

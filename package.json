@@ -1,0 +1,31 @@
+{
+  "name": "monitoring-platform",
+  "private": true,
+  "packageManager": "pnpm@9.12.0",
+  "scripts": {
+    "dev": "pnpm -r --parallel --filter @apps/console --filter @apps/ingest --filter @apps/api --filter @apps/processor dev",
+    "build": "lerna run build --stream",
+    "test": "pnpm -r test",
+    "changes": "lerna changed",
+    "release": "lerna version --no-private",
+    "publish:from-pkg": "lerna publish from-package --no-private",
+    "publish:all": "lerna publish --registry https://npm.company.com",
+    "lint": "pnpm -r lint",
+    "nx": "nx",
+    "graph": "nx graph",
+    "affected:build": "nx affected -t build",
+    "affected:test": "nx affected -t test",
+    "affected:lint": "nx affected -t lint",
+    "docker:build": "docker-compose -f docker-compose.prod.yml build",
+    "docker:up": "docker-compose -f docker-compose.prod.yml up -d",
+    "docker:down": "docker-compose -f docker-compose.prod.yml down",
+    "migration:run": "cd packages/entities && npm run migration:run"
+  },
+  "devDependencies": {
+    "lerna": "^8.1.2",
+    "typescript": "^5.6.3",
+    "ts-node": "^10.9.2",
+    "tsup": "^8.3.0",
+    "nx": "^19.8.0"
+  }
+}
